@@ -4,17 +4,17 @@
 @brief
     Automatically read all the .hdf5 files in current 
     Calculate the mullikencharge under the gate in QuantumATK-2018
-@ver3.1 @Haoran Hu:
+@ver3.1:
     - Automatically read all the .hdf5 files in current path No need to revise filename
     - Process all .hdf5 files in the current folder
     - Calculate the mullikencharge under the gate
     - [NEW] output two sums in one line
 @author:
-    Haoran Hu
+    <contributor>
 @date: 2025-11-16
-    20250303@hhr Device Q-results post process script ver3.0
-    20240104@hhr Device Q-results post process script ver3.0
-    20240103@hhr Device Q-results post process script ver2.2
+    20250303 Device Q-results post process script ver3.0
+    20240104 Device Q-results post process script ver3.0
+    20240103 Device Q-results post process script ver2.2
 '''
 
 import os

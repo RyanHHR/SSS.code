@@ -4,11 +4,10 @@
 @brief
     LDDOS & SC in QuantumATK-2018
 @author:
-    Haoran Hu
+    <contributor>
 @date: 2025-11-16
 '''
 
-# user@hhr.19/Apr/2024
 read_file = "CSiH2-long-n-5-0-Q.hdf5"
 save_file = "CSiH2-long-n50-pdossc.hdf5"
 gate_voltage_list=[1.29,0.65]*Volt   

@@ -1,17 +1,12 @@
 # -*- coding: utf-8 -*-
 
 '''
-@brief
-    Constrcut 2-dimemsional Dual-Gate Hetj-Electrode FET from unitcell in QuantumATK-2018
-@ver1.1 @Haoran Hu:
+@brief Constrcut 2-dimemsional FET from unitcell in QuantumATK-2018
+@ver1.1  20240510:
     sub-5 nm Lg with different UL (Underlap Length)
-    Vacuum-Lattice is 35 \AA !!!
-@author:
-    Haoran Hu
-    Initial version contributed by Yuting Guo (former master's student@NJUPT)
-@date: 2025-11-16
+    Vacuum-Lattice is 30 \AA !!!
+@author: Initial version contributed by <contributor>
 '''
-
 import numpy as np
 import math as ms
 
@@ -23,9 +18,8 @@ global all_length
 
 Lg_list = [10,30,50]  # gate_length list
 Lul_list = [0,10,20,30] # UL_length list
-cell_hdf5='unitcell-armchair.hdf5'
-doping_concentration=0.02 # e/atom
-
+cell_hdf5='unitcell.hdf5' # Cell-hdf5
+doping_concentration=0.02  # e/atom (Equally)
 
 
 
@@ -44,29 +38,23 @@ for Lg in Lg_list:
         dele_ay = list()
         dope_ay = list()
 
-
-
         # count all length = count_repeat_time(Lattice_L,Lg,Lul)[0]
         #      repeat time = count_repeat_time(Lattice_L,Lg,Lul)[1]
 
-
-
-        def count_repeat_time(a,b,c):
-            
+        def count_repeat_time(a,b,c):           
             global bulk_configuration
             global device_configuration
             global Lattice_P
             global Lattice_L
             global all_length
             
-            all = a*4+b+2*c
+            all = a*2+b+2*c #Decide the length of Electrode(Source/Drain)
             times = all/a
             real_time = int(math.ceil(times))
             return all,real_time  
 
 
         def delete_atoms():
-            
             global bulk_configuration
             global device_configuration
             global Lattice_P
@@ -79,18 +67,14 @@ for Lg in Lg_list:
             for i in np.arange(bulk_configuration.numberOfAtoms()):
                 if (ca_xy[i][2].inUnitsOf(Ang)>=all_length):  
                         dele_ay.append(i)
-            
             new_vectors  = vectors
             
             new_vectors[2][2] = all_length*Angstrom
-            for i in np.arange(bulk_configuration.numberOfAtoms()):
-                if ((ca_xy[i][0].inUnitsOf(Ang)>=20) and (ca_xy[i][2].inUnitsOf(Ang)<=(all_length-2*Lattice_L)) and (ca_xy[i][2].inUnitsOf(Ang)>=2*Lattice_L)):  # new 0701
-                        dele_ay.append(i)
+            
             bulk_configuration.setPrimitiveVectors(new_vectors[0],new_vectors[1],new_vectors[2])                     
             return dele_ay
             
         def diele():
-            
             global bulk_configuration
             global device_configuration
             global Lattice_P
@@ -99,16 +83,16 @@ for Lg in Lg_list:
             
             dielectric_region_0 = BoxRegion(
             3.9,
-            xmin = 10.9*Angstrom, xmax = 15.0*Angstrom,
+            xmin = 7.9*Angstrom, xmax = 12.0*Angstrom,
             ymin = 0.0*Angstrom, ymax = Lattice_P*Angstrom,   #
             zmin = 0.0*Angstrom, zmax = all_length*Angstrom,
             )
 
             dielectric_region_1 = BoxRegion(
             3.9,
-            xmin = 20*Angstrom, xmax = 24.1*Angstrom,
+            xmin = 18.0*Angstrom, xmax = 22.1*Angstrom,
             ymin = 0.0*Angstrom, ymax = Lattice_P*Angstrom,   #
-            zmin = 2*Lattice_L*Angstrom, zmax = (all_length-2*Lattice_L)*Angstrom,
+            zmin = 0.0*Angstrom, zmax = all_length*Angstrom,
             )
 
             dielectric_regions = [dielectric_region_0, dielectric_region_1]
@@ -125,7 +109,7 @@ for Lg in Lg_list:
             
             from NL.CommonConcepts.Configurations.DeviceFromBulk import deviceFromBulk
             device_configuration = deviceFromBulk(
-                electrode_lengths = [2*Lattice_L,2*Lattice_L]*Angstrom,
+                electrode_lengths = [Lattice_L,Lattice_L]*Angstrom,
                 bulk_configuration = bulk_configuration,
                 enable_minimal_electrodes = True,
                 )
@@ -142,16 +126,16 @@ for Lg in Lg_list:
             
             metallic_region_0 = BoxRegion(
             0.0*Volt,
-            xmin = 8.9*Angstrom, xmax = 10.9*Angstrom,
+            xmin = 5.9*Angstrom, xmax = 7.9*Angstrom,
             ymin = 0.0*Angstrom, ymax = Lattice_P*Angstrom,  #
-            zmin = (2*Lattice_L+Lul)*Angstrom, zmax = (2*Lattice_L+Lul+Lg)*Angstrom,
+            zmin = (Lattice_L+Lul)*Angstrom, zmax = (Lattice_L+Lul+Lg)*Angstrom,
             )
 
             metallic_region_1 = BoxRegion(
             0.0*Volt,
-            xmin = 24.1*Angstrom, xmax = 26.1*Angstrom,
+            xmin = 22.1*Angstrom, xmax = 24.1*Angstrom,
             ymin = 0.0*Angstrom, ymax = Lattice_P*Angstrom,   #
-            zmin = (2*Lattice_L+Lul)*Angstrom, zmax = (2*Lattice_L+Lul+Lg)*Angstrom,
+            zmin = (Lattice_L+Lul)*Angstrom, zmax = (Lattice_L+Lul+Lg)*Angstrom,
             )   
 
             metallic_regions = [metallic_region_0, metallic_region_1]
@@ -169,11 +153,11 @@ for Lg in Lg_list:
                 
             xyz = device_configuration.cartesianCoordinates()
             for i in np.arange(device_configuration.numberOfAtoms()):
-                if ((xyz[i][2].inUnitsOf(Ang)>(2*Lul+Lg+2*Lattice_L)) or (xyz[i][2].inUnitsOf(Ang)<2*Lattice_L)):  
+                if ((xyz[i][2].inUnitsOf(Ang)>(2*Lul+Lg+Lattice_L)) or (xyz[i][2].inUnitsOf(Ang)<Lattice_L)):  
                         dope_ay.append(i)                
             device_configuration.addTags('doping',dope_ay)    
             external_potential = AtomicCompensationCharge([
-                ('doping', doping_concentration)   #
+                ('doping', doping_concentration)   #doping e/atom
                 ])
             device_configuration.setExternalPotential(external_potential)
                 
@@ -189,12 +173,11 @@ for Lg in Lg_list:
             bulk_configuration._deleteAtoms(delete_atoms())
             bulk_configuration = center(bulk_configuration,None,axes=[True,True,True])
             diele()
-            nlsave('2DHetjFET_Bulk.hdf5',bulk_configuration,object_id = 'gate'+str(Lg)+'UL'+str(Lul))     #
+            nlsave('2DFET_Bulk.hdf5',bulk_configuration,object_id = 'Lg'+str(Lg)+'UL'+str(Lul))     #
             To_Device()
             add_meta()
             add_dope()
-            nlsave('2DHetjFET_Device.hdf5',device_configuration,object_id = 'gate'+str(Lg)+'UL'+str(Lul))    #
+            nlsave('2DFET_Device.hdf5',device_configuration,object_id = 'Lg'+str(Lg)+'UL'+str(Lul))    #
 
         main_process()
 
-                

@@ -2,16 +2,14 @@
 
 '''
 @brief
-    Constrcut 1-dimemsional Gate-all-around(GGA) FET with different doping concentration from unitcell in QuantumATK-2018
-@ver1.1 @Haoran Hu:
-    Lg=5nm UL=0nm
+    Constrcut 2-dimemsional Dual-Gate FET with differenr doping concentration from unitcell in QuantumATK-2018
+@ver3:
+    Lg = 5 nm UL = 0 nm
     Vacuum-Lattice is 30 \AA !!!
 @author:
-    Haoran Hu
-    Initial version contributed by Yuting Guo (former master's student@NJUPT)
+    <contributor>
 @date: 2025-11-16
 '''
-
 import numpy as np
 import math as ms
 
@@ -21,11 +19,11 @@ global Lattice_P
 global Lattice_L
 global all_length
 
-di_inner_radius = 2.5 #A
-doping_c_list = [0.005,0.02,0.05,0.1,-0.005,-0.02,-0.05,-0.1]
 Lg = 50
 Lul = 0
+doping_c_list = [0.005,0.02,0.05,0.1,-0.005,-0.02,-0.05,-0.1]
 cell_hdf5='unitcell.hdf5'
+
 
 for doping_c in doping_c_list:
     bulk_configurations = nlread(cell_hdf5, BulkConfiguration)   # read unit cell
@@ -76,40 +74,36 @@ for doping_c in doping_c_list:
         for i in np.arange(bulk_configuration.numberOfAtoms()):
             if (ca_xy[i][2].inUnitsOf(Ang)>=all_length):  
                     dele_ay.append(i)
-        
         new_vectors  = vectors
         
         new_vectors[2][2] = all_length*Angstrom
-
+        
         bulk_configuration.setPrimitiveVectors(new_vectors[0],new_vectors[1],new_vectors[2])                     
         return dele_ay
         
     def diele():
         
-        #global di_inner_radius
         global bulk_configuration
         global device_configuration
         global Lattice_P
         global Lattice_L
         global all_length
         
-        dielectric_region_0 = TubeRegion(
+        dielectric_region_0 = BoxRegion(
         3.9,
-        start_point = [15.0, 15.0, 0.0]*Angstrom,
-        end_point = [15.0, 15.0, all_length]*Angstrom,
-        inner_radius = di_inner_radius*Angstrom,
-        thickness = 4.1*Angstrom,
+        xmin = 7.9*Angstrom, xmax = 12.0*Angstrom,
+        ymin = 0.0*Angstrom, ymax = Lattice_P*Angstrom,   #
+        zmin = 0.0*Angstrom, zmax = all_length*Angstrom,
         )
-        '''
+
         dielectric_region_1 = BoxRegion(
         3.9,
-        xmin = 20*Angstrom, xmax = 24.1*Angstrom,
+        xmin = 18.0*Angstrom, xmax = 22.1*Angstrom,
         ymin = 0.0*Angstrom, ymax = Lattice_P*Angstrom,   #
-        zmin = 2*Lattice_L*Angstrom, zmax = (all_length-2*Lattice_L)*Angstrom,
+        zmin = 0.0*Angstrom, zmax = all_length*Angstrom,
         )
-        '''
-        #dielectric_regions = [dielectric_region_0, dielectric_region_1]
-        dielectric_regions = [dielectric_region_0]
+
+        dielectric_regions = [dielectric_region_0, dielectric_region_1]
         bulk_configuration.setDielectricRegions(dielectric_regions)
         
         
@@ -137,30 +131,22 @@ for doping_c in doping_c_list:
         global Lattice_L
         global all_length
         
-        # Add metallic region
-        metallic_region_0 = TubeRegion(
-            0.0*Volt,
-            start_point = [15.0, 15.0, 2*Lattice_L+Lul]*Angstrom,
-            end_point = [15.0, 15.0, 2*Lattice_L+Lul+Lg]*Angstrom,
-            inner_radius = (di_inner_radius+4.1)*Angstrom,
-            thickness = 2*Angstrom,
+        
+        metallic_region_0 = BoxRegion(
+        0.0*Volt,
+        xmin = 5.9*Angstrom, xmax = 7.9*Angstrom,
+        ymin = 0.0*Angstrom, ymax = Lattice_P*Angstrom,  #
+        zmin = (2*Lattice_L+Lul)*Angstrom, zmax = (2*Lattice_L+Lul+Lg)*Angstrom,
         )
-        # metallic_region_0 = BoxRegion(
-        # 0.0*Volt,
-        # xmin = 8.9*Angstrom, xmax = 10.9*Angstrom,
-        # ymin = 0.0*Angstrom, ymax = Lattice_P*Angstrom,  #
-        # zmin = (2*Lattice_L+Lul)*Angstrom, zmax = (2*Lattice_L+Lul+Lg)*Angstrom,
-        # )
 
-        # metallic_region_1 = BoxRegion(
-        # 0.0*Volt,
-        # xmin = 24.1*Angstrom, xmax = 26.1*Angstrom,
-        # ymin = 0.0*Angstrom, ymax = Lattice_P*Angstrom,   #
-        # zmin = (2*Lattice_L+Lul)*Angstrom, zmax = (2*Lattice_L+Lul+Lg)*Angstrom,
-        # )   
+        metallic_region_1 = BoxRegion(
+        0.0*Volt,
+        xmin = 22.1*Angstrom, xmax = 24.1*Angstrom,
+        ymin = 0.0*Angstrom, ymax = Lattice_P*Angstrom,   #
+        zmin = (2*Lattice_L+Lul)*Angstrom, zmax = (2*Lattice_L+Lul+Lg)*Angstrom,
+        )   
 
-        # metallic_regions = [metallic_region_0, metallic_region_1]
-        metallic_regions = [metallic_region_0]
+        metallic_regions = [metallic_region_0, metallic_region_1]
         device_configuration.setMetallicRegions(metallic_regions)
         
         
@@ -195,10 +181,12 @@ for doping_c in doping_c_list:
         bulk_configuration._deleteAtoms(delete_atoms())
         bulk_configuration = center(bulk_configuration,None,axes=[True,True,True])
         diele()
-        nlsave('1DGGAFET_DopingBulk.hdf5',bulk_configuration,object_id = 'dp'+str(doping_c))     #
+        nlsave('2DFET_DopingBulk.hdf5',bulk_configuration,object_id = 'dp'+str(doping_c))     #
         To_Device()
         add_meta()
         add_dope()
-        nlsave('1DGGAFET_DopingDevice.hdf5',device_configuration,object_id = 'dp'+str(doping_c))    #
+        nlsave('2DFET_DopingDevice.hdf5',device_configuration,object_id = 'dp'+str(doping_c))    #
 
+    
+    
     main_process()

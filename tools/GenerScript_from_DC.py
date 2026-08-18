@@ -3,17 +3,17 @@
 '''
 @brief
     Transfer DeviceConfiguration to Script.py in QuantumATK-2018
-@ver2 @Haoran Hu:
+@ver2:
     Cannot get doping_concentration Define it first!
     Used for FET including 2DFET & 1DGGAFET
 @author:
-    Haoran Hu
+    <contributor>
 @date: 2025-11-16
 '''
 from NanoLanguage import *
 import os
 
-doping_hhr = -0.02
+doping_concentration = -0.02
 # Input hdf5 file path
 input_hdf5 = "long-Device_n=0.02.hdf5"  # Replace with your hdf5 file path
 output_dir = "output_scripts"
@@ -164,7 +164,7 @@ def add_external_potential(config):
         if isinstance(external_potential, AtomicCompensationCharge):
             script += "\n# Add external potential\n"
             script += "external_potential = AtomicCompensationCharge([\n"
-            script += "    ('doping', {}),\n".format(doping_hhr)
+            script += "    ('doping', {}),\n".format(doping_concentration)
             script = script.rstrip(",\n")  # Remove trailing comma
             script += "\n])\n"
             script += "central_region.setExternalPotential(external_potential)\n"

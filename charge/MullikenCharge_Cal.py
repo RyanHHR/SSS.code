@@ -3,7 +3,7 @@
 @brief
     Read DeviceConfiguration & Cal Charge under diff gate voltage
 @author:
-    Yuting Guo@NJUPT
+    <contributor>
 @date: 2023
 '''
 

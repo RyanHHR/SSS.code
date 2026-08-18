@@ -1,1 +1,8 @@
-# Decide which type of files to ignore
+# QuantumATK / simulation data
+*.hdf5
+*.nc
+
+# Python
+__pycache__/
+*.pyc
+*.pyo

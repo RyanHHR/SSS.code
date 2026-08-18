@@ -3,12 +3,11 @@
 '''
 @brief 
     Constrcut 1-dimemsional Gate-all-around(GGA) FET from unitcell in QuantumATK-2018
-@ver1.1 @Haoran Hu:
+@ver1.1:
     sub-5 nm Lg with different UL (Underlap Length)
     Vacuum-Lattice is 30 \AA !!!
-@author: 
-    Haoran Hu
-    Initial version contributed by Yuting Guo (former master's student@NJUPT)
+@author:
+    <contributor>
 @date: 2025-11-16
 '''
 import numpy as np
